@@ -41,6 +41,42 @@
     ["Fake Loading", "loads", "Start when the bar is ready."]
   ];
 
+  // Bronze, silver and gold score marks per id (app/lib/app/score_marks.dart; a test keeps them in step). Shown under a
+  // friend's score ("Silver is 45. Your friend has it.") and on a game page with no code ("Bronze starts at 20.").
+  var marks = {
+    stop_the_needle: [20, 45, 80],
+    drunk_walk: [150, 300, 420],
+    stack_to_the_moon: [20, 38, 55],
+    perfect_pour: [20, 50, 70],
+    dont_blink: [20, 60, 80],
+    flap_flip: [25, 55, 75],
+    metronome: [20, 40, 50],
+    one_pixel: [25, 60, 90],
+    the_button: [15, 45, 65],
+    hold_it: [12, 40, 60],
+    balance_beam: [20, 45, 70],
+    impossible_quiz: [15, 35, 50],
+    spell_backwards: [15, 40, 55],
+    read_instructions: [15, 38, 55],
+    crown_heist: [8, 17, 22],
+    laggy_runner: [20, 50, 70],
+    icy_climb: [15, 38, 50],
+    inverted_maze: [7, 16, 21],
+    trust_nobody: [10, 24, 32],
+    fake_loading: [15, 40, 55]
+  };
+  var MARK_NAMES = ['Bronze', 'Silver', 'Gold'];
+  // The line under a score: the best mark it holds, or (no score) where bronze starts. Plain text.
+  function markLine(id, score) {
+    var m = marks[id];
+    if (!m) return '';
+    if (score == null) return 'Bronze starts at ' + m[0] + '.';
+    for (var i = 2; i >= 0; i--) {
+      if (score >= m[i]) return MARK_NAMES[i] + ' is ' + m[i] + '. Your friend has it.';
+    }
+    return 'Bronze starts at ' + m[0] + '.';
+  }
+
   // One tiny looping scene per game (our own constant markup, 200 x 120).
   var G = '#37D67A', R = '#FF3B30', A = '#7ED3C8', W = '#F2F2F7', D = '#3A3A46', Y = '#FFB020';
   var scenes = {
@@ -213,7 +249,7 @@
 
   window.RB = {
     PACKAGE: PACKAGE, PLAY_LIVE: PLAY_LIVE, appStoreLive: appStoreLive,
-    challengeGameIds: challengeGameIds, games: games, scenes: scenes,
+    challengeGameIds: challengeGameIds, games: games, scenes: scenes, marks: marks, markLine: markLine,
     slugOf: slugOf, idOfSlug: idOfSlug, appStoreUrl: appStoreUrl, playUrl: playUrl,
     setStore: setStore, drawScene: drawScene, APPLE: APPLE, PLAY: PLAY, ios: ios, android: android
   };

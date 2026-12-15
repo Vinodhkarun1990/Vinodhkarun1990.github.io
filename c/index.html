@@ -81,9 +81,10 @@ a { color:var(--accent); }
 
 <main>
   <section id="challenge" hidden>
-    <p class="kicker">Your friend scored</p>
+    <p class="kicker" id="kicker">Your friend scored</p>
     <p class="score" id="score"></p>
     <p class="game" id="game"></p>
+    <p class="where" id="mark-line"></p>
     <p class="dare" id="dare">Bet you can't.</p>
     <p class="hook" id="hook"></p>
     <div class="stage" aria-hidden="true"><svg id="scene" class="scene" viewBox="0 0 200 120"></svg></div>
@@ -96,6 +97,7 @@ a { color:var(--accent); }
     <p class="game" id="gp-title"></p>
     <p class="hook" id="gp-hook"></p>
     <div class="stage" aria-hidden="true"><svg id="gp-scene" class="scene" viewBox="0 0 200 120"></svg></div>
+    <p class="where" id="gp-mark"></p>
     <p class="where" id="gp-problem" hidden></p>
     <p class="dare">Get the game and set a score.</p>
   </section>
@@ -118,7 +120,7 @@ a { color:var(--accent); }
   </div>
 
   <ul class="why">
-    <li>Same course they played. Their score is the line to beat, and the game knows it.</li>
+    <li id="why-first">Same course they played. Their score is the line to beat, and the game knows it.</li>
     <li>20 tiny endless games: timing, reflex, control, brain.</li>
     <li>Instant restart. Every death tells you why.</li>
     <li>Free. No account.</li>
@@ -145,6 +147,8 @@ a { color:var(--accent); }
   // Said wherever a challenge is described (the app's challengeFairLine). A challenge run keeps the friend's
   // course and seed, but the game knows their score and saves its record tricks for it: never promise an identical run.
   var FAIR = 'Same course they played. Their score is the line to beat, and the game knows it.';
+  // Growth fix r3: the first why-line on a page with no friend in it (no code, or a broken one).
+  var SOLO = 'One endless run. It gets meaner the longer you last.';
 
   function crc(symbols) {
     var c = 0x3FF;
@@ -231,6 +235,9 @@ a { color:var(--accent); }
   var grouped = compact.replace(/(.{4})(?=.)/g, '$1-');
   var r = decode(code);
   var ok = !('error' in r);
+  // "Try a sample challenge" on the front door adds &sample=1: say so, and keep these taps out of the challenge
+  // install counts (campaign "sample").
+  var sample = ok && new URLSearchParams(location.search).get('sample') === '1';
   var $ = function (id) { return document.getElementById(id); };
   $('code-text').textContent = ok ? grouped : '-';
 
@@ -239,11 +246,12 @@ a { color:var(--accent); }
   var shareLink = location.origin + '/c/' + (ok ? RB.slugOf(r.game) + '/' : '') + '?c=' + grouped;
   // Free install counts, nothing leaves the phone: App Store Connect shows campaign "challenge_<game>" (needs the
   // provider id) and Play Console's acquisition report shows utm_source=challenge by utm_campaign=<game>.
-  var campaign = ok ? r.game : (pageGame || 'site');
-  var appStoreUrl = RB.appStoreUrl('challenge_' + campaign);
+  var campaign = sample ? 'sample' : (ok ? r.game : (pageGame || 'site'));
+  var appStoreUrl = sample ? RB.appStoreUrl('sample') : RB.appStoreUrl('challenge_' + campaign);
   // Play passes &referrer= to the app once, after the install (Play Install Referrer API); the app reads challenge=.
-  var playUrl = 'https://play.google.com/store/apps/details?id=' + PACKAGE + '&referrer=' +
-    encodeURIComponent('utm_source=challenge&utm_medium=link&utm_campaign=' + campaign + (ok ? '&challenge=' + compact : ''));
+  var playUrl = 'https://play.google.com/store/apps/details?id=' + PACKAGE + '&referrer=' + (sample
+    ? encodeURIComponent('utm_source=site&utm_medium=link&utm_campaign=sample&challenge=' + compact)
+    : encodeURIComponent('utm_source=challenge&utm_medium=link&utm_campaign=' + campaign + (ok ? '&challenge=' + compact : '')));
 
   if (ok) {
     $('challenge').hidden = false;
@@ -252,6 +260,9 @@ a { color:var(--accent); }
     $('dare').textContent = r.score === 0 ? 'Even you can beat that.' : "Bet you can't.";
     $('hook').textContent = r.hook;
     $('where').textContent = r.where;
+    if (sample) $('kicker').textContent = 'A sample challenge';
+    var markText = RB.markLine ? RB.markLine(r.game, r.score) : '';
+    $('mark-line').textContent = sample ? markText.replace('Your friend has it.', 'This score has it.') : markText;
     RB.drawScene($('scene'), r.game);
     document.title = 'Beat ' + r.score + ' on ' + r.title + ' - Rage Baiter';
   } else if (pageGame) {
@@ -260,6 +271,7 @@ a { color:var(--accent); }
     $('gp-title').textContent = pg[0];
     $('gp-hook').textContent = pg[2];
     RB.drawScene($('gp-scene'), pageGame);
+    $('gp-mark').textContent = RB.markLine ? RB.markLine(pageGame, null) : '';
     if (r.error) {
       $('gp-problem').hidden = false;
       $('gp-problem').textContent = r.error;
@@ -269,6 +281,8 @@ a { color:var(--accent); }
     $('plain').hidden = false;
     $('problem-text').textContent = r.error || 'Chase your best. Challenge your friends. Restart instantly.';
   }
+
+  if (!ok) $('why-first').textContent = SOLO;
 
   var APPLE = RB.APPLE, PLAY = RB.PLAY;
 
