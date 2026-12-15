@@ -334,7 +334,9 @@ a { color:var(--accent); }
     try { tail = at >= 0 ? decodeURIComponent(p.slice(at + 3)).replace(/\/+$/, '') : ''; } catch (e) { tail = ''; }
     // A game's own page (/c/stop-the-needle/) with no code is not a broken code.
     var parts = tail.split('/');
-    if (challengeGameIds.indexOf(parts[0].replace(/-/g, '_')) >= 0) tail = parts.slice(1).join('/');
+    // Slugs that are not the id with dashes (challengeSlugOverrides / challengeLegacySlugs in challenge_link.dart).
+    var slugIds = {'unfair-quiz': 'impossible_quiz', 'impossible-quiz': 'impossible_quiz'};
+    if (challengeGameIds.indexOf(slugIds[parts[0]] || parts[0].replace(/-/g, '_')) >= 0) tail = parts.slice(1).join('/');
     tail = tail.replace(/\/?index\.html$/, '');
     if (tail) return tail;
     try { return decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) { return ''; }

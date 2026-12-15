@@ -17,7 +17,7 @@
 <meta property="og:site_name" content="Rage Baiter">
 <meta property="og:title" content="Beat me on The Unfair Quiz. Bet you can't.">
 <meta property="og:description" content="Every answer looks right. Same run your friend played, their score to beat. 20 tiny games that fight dirty.">
-<meta property="og:image" content="https://vinodhkarun1990.github.io/og/impossible-quiz.png">
+<meta property="og:image" content="https://vinodhkarun1990.github.io/og/unfair-quiz.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,7 +25,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Beat me on The Unfair Quiz. Bet you can't.">
 <meta name="twitter:description" content="Every answer looks right. Same run your friend played, their score to beat. 20 tiny games that fight dirty.">
-<meta name="twitter:image" content="https://vinodhkarun1990.github.io/og/impossible-quiz.png">
+<meta name="twitter:image" content="https://vinodhkarun1990.github.io/og/unfair-quiz.png">
 <!-- Landing page for one-tap challenge links (docs/CHALLENGE_LINKS.md, docs/team_notes/install_driver.md):
      https://<host>/c/?c=<CODE> (also /c/<CODE> through 404.html, and #<CODE>). It is an install driver for someone
      who does NOT have the app: the friend's score, the game, the store button for this phone first, and
@@ -334,7 +334,9 @@ a { color:var(--accent); }
     try { tail = at >= 0 ? decodeURIComponent(p.slice(at + 3)).replace(/\/+$/, '') : ''; } catch (e) { tail = ''; }
     // A game's own page (/c/stop-the-needle/) with no code is not a broken code.
     var parts = tail.split('/');
-    if (challengeGameIds.indexOf(parts[0].replace(/-/g, '_')) >= 0) tail = parts.slice(1).join('/');
+    // Slugs that are not the id with dashes (challengeSlugOverrides / challengeLegacySlugs in challenge_link.dart).
+    var slugIds = {'unfair-quiz': 'impossible_quiz', 'impossible-quiz': 'impossible_quiz'};
+    if (challengeGameIds.indexOf(slugIds[parts[0]] || parts[0].replace(/-/g, '_')) >= 0) tail = parts.slice(1).join('/');
     tail = tail.replace(/\/?index\.html$/, '');
     if (tail) return tail;
     try { return decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) { return ''; }
