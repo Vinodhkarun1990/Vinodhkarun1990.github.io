@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rage Baiter</title>
+<!-- GitHub Pages router for challenge links (docs/CHALLENGE_LINKS.md): Pages has no rewrites, so
+     https://<host>/c/<CODE> lands here. Forward it to c/index.html with the code in the query.
+     Any other missing page links back home. Nothing is sent anywhere. -->
+<script>
+(function () {
+  var p = location.pathname;
+  var at = p.lastIndexOf('/c/');
+  if (at >= 0 && p.length > at + 3) {
+    var code = p.slice(at + 3).replace(/\/+$/, '');
+    location.replace(p.slice(0, at) + '/c/?code=' + encodeURIComponent(decodeURIComponent(code)));
+  }
+})();
+</script>
+<style>
+body { margin:0 auto; padding:32px 16px; max-width:30rem; font:17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align:center; }
+</style>
+</head>
+<body>
+<p>That page is not here. <a href="/">Rage Baiter</a></p>
+</body>
+</html>

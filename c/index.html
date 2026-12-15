@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A Rage Baiter challenge</title>
+<meta name="description" content="A friend challenged you in Rage Baiter. Same run, their score to beat.">
+<!-- Landing page for one-tap challenge links: https://<host>/c/<CODE> (docs/CHALLENGE_LINKS.md).
+     With the app installed, Android App Links / iOS Universal Links open the app and this page never shows.
+     Without it, this page reads the code (the path, ?code= or #code; 404.html forwards /c/<CODE> here on
+     GitHub Pages), offers ragebaiter://c/<CODE>, and shows the game, the score and the store buttons.
+     The code is decoded right here (same format as app/lib/engine/challenge_code.dart): no server, no
+     analytics, no cookies, nothing is sent anywhere. -->
+<style>
+:root { --bg:#ffffff; --fg:#1b1b1f; --dim:#55555c; --accent:#b3261e; --card:#f3f3f6; --rule:#d9d9de; }
+@media (prefers-color-scheme: dark) { :root { --bg:#101012; --fg:#ececf0; --dim:#a6a6ae; --accent:#ff8a80; --card:#1b1b20; --rule:#33333a; } }
+html { background:var(--bg); }
+body { margin:0 auto; padding:32px 16px 64px; max-width:30rem; background:var(--bg); color:var(--fg); font:17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align:center; }
+h1 { font-size:1.1rem; color:var(--dim); font-weight:600; margin:0 0 1rem; }
+.game { font-size:1.6rem; font-weight:800; margin:.25rem 0; }
+.beat { font-size:3rem; font-weight:900; color:var(--accent); line-height:1.1; margin:.25rem 0; }
+.where { color:var(--dim); margin:0 0 1.5rem; }
+.card { background:var(--card); border-radius:16px; padding:20px 16px; margin:1rem 0; }
+.btn { display:block; margin:.6rem auto; max-width:20rem; padding:14px 16px; border-radius:12px; font-weight:800; text-decoration:none; border:2px solid var(--accent); color:var(--accent); }
+.btn.primary { background:var(--accent); color:var(--bg); }
+.code { font-family:ui-monospace, Menlo, Consolas, monospace; letter-spacing:.12em; font-weight:700; }
+.error { color:var(--dim); }
+footer { margin-top:2rem; border-top:1px solid var(--rule); padding-top:1rem; color:var(--dim); font-size:.9rem; }
+a { color:var(--accent); }
+</style>
+</head>
+<body>
+<h1>Rage Baiter challenge</h1>
+<div class="card" id="challenge" hidden>
+  <p class="game" id="game"></p>
+  <p class="beat" id="beat"></p>
+  <p class="where" id="where"></p>
+  <a class="btn primary" id="open" href="#">Open in Rage Baiter</a>
+  <p>Not installed? Get it, then tap the link again.</p>
+</div>
+<div class="card" id="problem" hidden>
+  <p class="error" id="problem-text"></p>
+</div>
+<!-- PLACEHOLDER store URLs: replace APP_STORE_ID_PLACEHOLDER once the App Store listing exists. The Play URL is
+     built from the Android application id and works once the app is live. -->
+<a class="btn" id="appstore" href="https://apps.apple.com/app/idAPP_STORE_ID_PLACEHOLDER">Download on the App Store</a>
+<a class="btn" id="play" href="https://play.google.com/store/apps/details?id=com.vinod.ragebaiter.rage_baiter">Get it on Google Play</a>
+<p>Code: <span class="code" id="code-text"></span></p>
+<footer>
+<p>You play the exact same run your friend did. Nothing about you is sent anywhere by this page.</p>
+<p><a href="../index.html">About Rage Baiter</a></p>
+</footer>
+<script>
+(function () {
+  'use strict';
+  // Append-only, in code order (app/lib/engine/challenge_code.dart challengeGameIds; a test checks it).
+  var challengeGameIds = ['stop_the_needle', 'drunk_walk', 'stack_to_the_moon', 'perfect_pour', 'dont_blink', 'flap_flip', 'metronome', 'one_pixel', 'the_button', 'hold_it', 'balance_beam', 'impossible_quiz', 'spell_backwards', 'read_instructions', 'crown_heist', 'laggy_runner', 'icy_climb', 'inverted_maze', 'trust_nobody', 'fake_loading'];
+  // Display name and score word for each id, same order (app/lib/app/games.dart).
+  var games = [
+    ['Stop the Needle', 'stops'], ['Drunk Walk', 'm'], ['Stack to the Moon', 'blocks'], ['Perfect Pour', 'glasses'],
+    ["Don't Blink", 'rounds'], ['Flap Flip', 'gaps'], ['Metronome', 'beats'], ['One Pixel', 'dots'],
+    ['The Button', 'rounds'], ['Hold It', 'holds'], ['Balance Beam', 'seconds'], ['The Impossible Quiz', 'answers'],
+    ['Spell It Backwards', 'words'], ['Read the Instructions', 'pages'], ['Crown Heist', 'crowns'],
+    ['Laggy Runner', 'blocks'], ['Icy Climb', 'holds'], ['Inverted Maze', 'mazes'], ['Trust Nobody', 'doors'],
+    ['Fake Loading', 'loads']
+  ];
+  var ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+  function crc(symbols) {
+    var c = 0x3FF;
+    for (var i = 0; i < symbols.length; i++) {
+      for (var b = 4; b >= 0; b--) {
+        var bit = (symbols[i] >> b) & 1;
+        var top = (c >> 9) & 1;
+        c = (c << 1) & 0x3FF;
+        if ((top ^ bit) === 1) c ^= 0x233;
+      }
+    }
+    return c;
+  }
+  function mask(i) { return Math.floor(((i + 1) * 2654435761) / 2048) % 32; }
+
+  function normalise(s) {
+    return s.toUpperCase().replace(/[\s\-_.]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  }
+
+  // {game, title, label, score, where} or {error}.
+  function decode(raw) {
+    var s = normalise(raw || '');
+    if (!s) return { error: 'This link has no challenge code in it.' };
+    var sym = [];
+    for (var i = 0; i < s.length; i++) {
+      var v = ALPHABET.indexOf(s[i]);
+      if (v < 0) return { error: 'That challenge link is broken. Ask your friend to send it again.' };
+      sym.push(v);
+    }
+    if (sym.length < 6) return { error: 'That challenge link is broken. Ask your friend to send it again.' };
+    var data = sym.slice(0, sym.length - 2);
+    if (crc(data) !== ((sym[sym.length - 2] << 5) | sym[sym.length - 1])) {
+      return { error: 'That challenge link is broken. Ask your friend to send it again.' };
+    }
+    var bits = [];
+    data.forEach(function (d, j) { var x = d ^ mask(j); for (var b = 4; b >= 0; b--) bits.push((x >> b) & 1); });
+    var pos = 0;
+    function take(n) { var v = 0; for (var k = 0; k < n; k++) v = v * 2 + bits[pos++]; return v; }
+    if (take(3) !== 1) return { error: 'That challenge is from a different version of Rage Baiter.' };
+    var game = take(5);
+    var mode = take(2);
+    if (game >= challengeGameIds.length) return { error: 'That challenge is for a game a newer Rage Baiter has.' };
+    var where;
+    if (mode === 1) {
+      var day = take(15);
+      take(2);
+      var d = new Date(Date.UTC(2025, 0, 1) + day * 86400000);
+      where = 'Daily, ' + d.toLocaleDateString(undefined, { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+      if (data.length !== 8) return { error: 'That challenge link is broken. Ask your friend to send it again.' };
+    } else if (mode === 2) {
+      take(18);
+      where = 'Endless, the exact same run';
+      if (data.length !== 8) return { error: 'That challenge link is broken. Ask your friend to send it again.' };
+    } else {
+      return { error: 'That challenge is from an older Rage Baiter that had levels. Ask for a new one.' };
+    }
+    return { game: challengeGameIds[game], title: games[game][0], label: games[game][1], score: take(12), where: where };
+  }
+
+  function codeFromLocation() {
+    var p = location.pathname;
+    var at = p.lastIndexOf('/c/');
+    var tail = at >= 0 ? decodeURIComponent(p.slice(at + 3)).replace(/\/+$/, '') : '';
+    if (tail && tail !== 'index.html') return tail;
+    var q = new URLSearchParams(location.search).get('code');
+    if (q) return q;
+    return decodeURIComponent((location.hash || '').replace(/^#/, ''));
+  }
+
+  var code = codeFromLocation();
+  var compact = normalise(code);
+  var grouped = compact.replace(/(.{4})(?=.)/g, '$1-');
+  document.getElementById('code-text').textContent = grouped || '-';
+  var r = decode(code);
+  if (r.error) {
+    document.getElementById('problem').hidden = false;
+    document.getElementById('problem-text').textContent = r.error;
+    return;
+  }
+  var scheme = 'ragebaiter://c/' + grouped;
+  document.getElementById('challenge').hidden = false;
+  document.getElementById('game').textContent = r.title;
+  document.getElementById('beat').textContent = 'Beat ' + r.score + ' ' + r.label;
+  document.getElementById('where').textContent = r.where;
+  document.getElementById('open').href = scheme;
+  document.title = 'Beat ' + r.score + ' on ' + r.title + ' - Rage Baiter';
+  // Try the app once. Not on iOS: Universal Links already opened the app if it is installed, and a scheme
+  // the phone does not know shows an error alert there.
+  if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    setTimeout(function () { location.href = scheme; }, 300);
+  }
+})();
+</script>
+</body>
+</html>
