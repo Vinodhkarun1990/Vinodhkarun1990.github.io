@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rage Baiter">
 <meta property="og:title" content="You've been challenged. Bet you can't beat it.">
-<meta property="og:description" content="Same run your friend played, their score to beat. 20 tiny games that fight dirty.">
+<meta property="og:description" content="Same course your friend played, their score to beat. 20 tiny games that fight dirty.">
 <meta property="og:image" content="https://vinodhkarun1990.github.io/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,12 +22,22 @@
 (function () {
   var p = location.pathname;
   var at = p.lastIndexOf('/c/');
-  if (at >= 0 && p.length > at + 3) {
+  if (at < 0) return;
+  var base = p.slice(0, at);
+  // An unknown game page that already carries ?c= (/c/<not-a-game>/?c=<CODE>): the generic page reads the code.
+  var q = new URLSearchParams(location.search).get('c');
+  if (q) { location.replace(base + '/c/?c=' + encodeURIComponent(q) + location.hash); return; }
+  if (p.length > at + 3) {
     // /c/<CODE> or /c/<game-slug>/<CODE>: the code is the last segment.
-    var code = p.slice(at + 3).replace(/\/+$/, '').split('/').pop();
+    var rest = p.slice(at + 3).replace(/\/+$/, '');
+    var code = rest.split('/').pop();
     var c = code;
     try { c = decodeURIComponent(code); } catch (e) {}
-    location.replace(p.slice(0, at) + '/c/?c=' + encodeURIComponent(c) + location.hash);
+    // Keep the game page (/c/<slug>/<CODE> -> /c/<slug>/?c=<CODE>) so that game's page shows; an unknown slug comes
+    // back here with ?c= and goes to the generic page above.
+    var slug = rest.indexOf('/') > 0 ? rest.slice(0, rest.indexOf('/')) : '';
+    if (/^[a-z]+(-[a-z]+)*$/.test(slug)) location.replace(base + '/c/' + slug + '/?c=' + encodeURIComponent(c) + location.hash);
+    else location.replace(base + '/c/?c=' + encodeURIComponent(c) + location.hash);
   }
 })();
 </script>

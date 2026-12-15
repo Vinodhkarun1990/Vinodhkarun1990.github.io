@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rage Baiter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E0E12">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Rage Baiter: 20 tiny games that fight dirty</title>
 <meta name="description" content="Rage Baiter: 20 tiny endless games that fight dirty. Chase your best, challenge your friends, restart instantly.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rage Baiter">
@@ -14,65 +17,158 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://vinodhkarun1990.github.io/og.png">
+<!-- The front door: the address printed on every share card ("Play it free: <host>"), the store listings' website
+     and "About Rage Baiter" on every challenge page. Store switches, game tables and scenes come from /site.js (the
+     same file the challenge pages use). No cookies, no storage, no network calls, no third-party anything. -->
 <style>
-:root { --bg:#ffffff; --fg:#1b1b1f; --dim:#55555c; --accent:#b3261e; --card:#f3f3f6; --mark:#fff3b0; --rule:#d9d9de; }
-@media (prefers-color-scheme: dark) { :root { --bg:#101012; --fg:#ececf0; --dim:#a6a6ae; --accent:#ff8a80; --card:#1b1b20; --mark:#5c4a00; --rule:#33333a; } }
-html { background:var(--bg); }
-body { margin:0 auto; padding:32px 16px 64px; max-width:46rem; background:var(--bg); color:var(--fg); font:17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-h1 { font-size:2.2rem; line-height:1.1; margin:0 0 .25rem; }
-.tag { color:var(--dim); font-size:1.1rem; margin:0 0 1.5rem; }
-h2 { font-size:1.2rem; margin-top:2rem; }
+:root { --bg:#0E0E12; --card:#1A1A22; --card-hi:#262630; --fg:#F2F2F7; --dim:#A6ACBC; --hot:#FF3B30; --safe:#37D67A;
+  --accent:#7ED3C8; --warn:#FFB020; --rule:#33333a; color-scheme:dark; }
+* { box-sizing:border-box; }
+html { background:var(--bg); -webkit-text-size-adjust:100%; }
+body { margin:0 auto; padding:max(18px, env(safe-area-inset-top)) 18px 48px; max-width:46rem; background:var(--bg);
+  color:var(--fg); font:17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.brand { display:flex; align-items:center; justify-content:center; gap:8px; font-weight:800; letter-spacing:.02em;
+  color:var(--dim); font-size:.95rem; margin:0 0 14px; }
+.brand svg { width:30px; height:30px; }
+.hero { text-align:center; max-width:28rem; margin:0 auto; }
+h1 { font-size:2.3rem; line-height:1.05; margin:0; font-weight:900; letter-spacing:-.02em; }
+h1 span { color:var(--hot); }
+.tag { color:var(--dim); margin:.5rem 0 0; }
+.stage { margin:14px auto 4px; max-width:12rem; background:var(--card); border-radius:20px; padding:8px; }
+.stage svg { display:block; width:100%; height:auto; }
+.btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; margin:10px 0 0; padding:14px 18px;
+  border-radius:16px; font-weight:900; font-size:1.1rem; text-decoration:none; border:0; font-family:inherit; }
+.btn svg { width:24px; height:24px; flex:none; }
+.btn.store { background:var(--fg); color:#0E0E12; min-height:58px; }
+.btn.soon { background:var(--card-hi); color:var(--dim); cursor:default; min-height:58px; }
+.btn.other { background:transparent; color:var(--dim); border:1px solid var(--rule); font-size:.95rem; padding:12px; }
+.btn.try { background:transparent; color:var(--accent); border:2px solid var(--accent); font-size:1.05rem; }
+.note { margin:.5rem 0 0; color:var(--dim); font-size:.85rem; text-align:center; }
+h2 { font-size:1.25rem; margin:2.2rem 0 .6rem; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; list-style:none; margin:0; padding:0; }
+.grid li { background:var(--card); border-radius:16px; padding:8px 10px 12px; }
+.grid svg { display:block; width:100%; height:auto; }
+.grid b { display:block; font-size:.98rem; margin-top:4px; }
+.grid small { display:block; color:var(--dim); font-size:.85rem; line-height:1.35; }
+.grid a { color:inherit; text-decoration:none; }
+.card { background:var(--card); border-radius:16px; padding:12px 18px; }
+ul.plain { padding-left:1.2rem; }
+ul.plain li { margin:.3rem 0; }
 a { color:var(--accent); }
-mark { background:var(--mark); color:inherit; padding:0 .2em; }
-.card { background:var(--card); border-radius:12px; padding:12px 16px; margin:1rem 0; }
-ul { padding-left:1.2rem; }
-footer { margin-top:2.5rem; border-top:1px solid var(--rule); padding-top:1rem; color:var(--dim); font-size:.95rem; }
+footer { margin-top:2.5rem; border-top:1px solid var(--rule); padding-top:1rem; color:var(--dim); font-size:.9rem; }
+[hidden] { display:none !important; }
 </style>
 </head>
 <body>
-<h1>Rage Baiter</h1>
-<p class="tag">Tiny games that fight dirty. Chase your best, challenge your friends, tap again.</p>
+<header class="brand">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#FF3B30"/>
+    <path d="M14 22 L28 28 M50 22 L36 28" stroke="#0E0E12" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="23" cy="34" r="4" fill="#0E0E12"/><circle cx="41" cy="34" r="4" fill="#0E0E12"/>
+    <path d="M22 48 L42 48" stroke="#0E0E12" stroke-width="5" stroke-linecap="round"/></svg>
+  RAGE BAITER
+</header>
 
-<p>Rage Baiter is a collection of 20 tiny arcade games for iPhone and Android. Each one is a single endless run that quietly
-gets meaner, and lies to you right when you are about to beat your best. You tap, you score, you die, you tap again.
-It is built to annoy you on purpose and is meant for players aged 16 and over.</p>
+<main>
+  <!-- Above the fold at 375 x 812: the promise, one moving scene, both stores, a sample challenge. -->
+  <section class="hero">
+    <h1>20 tiny games that <span>fight dirty</span>.</h1>
+    <p class="tag">One endless run each. It gets meaner the longer you last, and lies to you right before your best.</p>
+    <div class="stage" aria-hidden="true"><svg id="hero-scene" class="scene" viewBox="0 0 200 120"></svg></div>
+    <div id="actions">
+      <a class="btn store" id="primary" href="#">Rage Baiter</a>
+      <a class="btn other" id="secondary" href="#" hidden></a>
+      <p class="note" id="soon-note" hidden>Out soon on iPhone and Android. Free, no account.</p>
+      <a class="btn try" id="try" href="/c/stop-the-needle/?c=BWDC-YKBW-ZK">Try a sample challenge</a>
+    </div>
+  </section>
 
-<div class="card">
-<strong>Coming soon</strong> to the App Store and Google Play.
-</div>
+  <h2>The games</h2>
+  <ul class="grid" id="grid">
+    <!-- Filled from /site.js: each game's scene, title and hook. -->
+  </ul>
 
-<h2>What is in it</h2>
-<ul>
-<li>20 games: timing, reflex, control and brain games. No levels, just one run that keeps getting harder.</li>
-<li>Instant restart, and a death card that shows exactly how close you were.</li>
-<li>A Daily run that is the same for everyone, with a streak.</li>
-<li>One-tap challenge links: your friend plays the exact same run and gets your score to beat.</li>
-<li>Gentle mode, colour-blind palettes, Reduce motion, screen readers and large text.</li>
-</ul>
+  <h2>What is in it</h2>
+  <ul class="plain">
+    <li>20 games: timing, reflex, control and brain. No levels, just one run that keeps getting harder.</li>
+    <li>Instant restart, and a death card that shows exactly how close you were.</li>
+    <li>A Daily run that is the same for everyone, with a streak (and streak saves for the day you forget).</li>
+    <li>Challenge links: your friend gets the same course you played and your score to beat. The game knows that score
+      too, and saves its dirtiest trick for it.</li>
+    <li>Gentle mode, colour-blind palettes, Reduce motion, screen readers and large text.</li>
+  </ul>
 
-<h2>Ads and purchases, said plainly</h2>
-<ul>
-<li>The game is free. There is one optional rewarded video ad, shown only after you tap Continue on a death card. No banners,
-no pop-ups, nothing before a game or between runs.</li>
-<li>A one-time No-Ads Pass and cosmetic look packs are sold through the App Store and Google Play. Nothing you can buy changes a score, a
-token, a timing or the difficulty.</li>
-<li>Ads come from Google AdMob and are requested as non-personalised. The game has no account and no analytics.</li>
-<li>A continued run never counts toward your best, earns no token and sets no Daily score. The game tells you before you tap.</li>
-</ul>
-<p>Read the full <a href="privacy.html">privacy policy</a> (Android and iPhone).</p>
+  <h2>Ads and purchases, said plainly</h2>
+  <ul class="plain">
+    <li>The game is free. There is one optional rewarded video ad, shown only after you tap Continue on a death card. No
+      banners, no pop-ups, nothing before a game or between runs.</li>
+    <li>A one-time No-Ads Pass and cosmetic look packs are sold through the App Store and Google Play. Nothing you can buy
+      changes a score, a token, a timing or the difficulty.</li>
+    <li>Ads come from Google AdMob and are requested as non-personalised. The game has no account and no analytics.</li>
+    <li>A continued run never counts toward your best, earns no token and sets no Daily score. The game tells you before
+      you tap.</li>
+  </ul>
+  <p>Read the full <a href="privacy.html">privacy policy</a> (Android and iPhone).</p>
 
-<h2>Support</h2>
-<p>Questions, a bug, or a purchase that did not unlock? Email <a href="mailto:vinovish2026@gmail.com">vinovish2026@gmail.com</a>.
-Made by VinoVish, an independent developer in India.</p>
+  <h2>Photosensitivity</h2>
+  <p class="card">The game contains flashing and colour-shifting effects. Turn on Reduce motion in Settings for softer flashes
+    and no screen shake. It is built to annoy you on purpose and is meant for players aged 16 and over.</p>
 
-<h2>Photosensitivity</h2>
-<p>The game contains flashing and colour-shifting effects. Turn on Reduce motion in Settings for softer flashes and no screen
-shake.</p>
+  <h2>Support</h2>
+  <p>Questions, a bug, or a purchase that did not unlock? Email <a href="mailto:vinovish2026@gmail.com">vinovish2026@gmail.com</a>.
+    Made by VinoVish, an independent developer in India.</p>
+</main>
 
 <footer>
-<p><a href="privacy.html">Privacy policy</a> · <a href="mailto:vinovish2026@gmail.com">Contact</a></p>
-<p>Rage Baiter is an independent game. App Store and iPhone are trademarks of Apple Inc. Google Play and Android are
-trademarks of Google LLC.</p>
+  <p><a href="privacy.html">Privacy policy</a> · <a href="mailto:vinovish2026@gmail.com">Contact</a></p>
+  <p>This page sets no cookies and sends nothing about you anywhere.</p>
+  <p>Rage Baiter is an independent game. App Store and iPhone are trademarks of Apple Inc. Google Play and Android are
+    trademarks of Google LLC.</p>
 </footer>
+
+<script src="/site.js"></script>
+<script>
+(function () {
+  'use strict';
+  var RB = window.RB;
+  if (!RB) return;
+  var $ = function (id) { return document.getElementById(id); };
+
+  // Install counts by source, nothing leaves the phone (App Store campaign "site_home", Play utm_source=site).
+  var appStoreUrl = RB.appStoreUrl('site_home');
+  var playUrl = RB.playUrl('utm_source=site&utm_medium=web&utm_campaign=home');
+  function store(el, which, big) { return RB.setStore(el, which, big, which === 'ios' ? appStoreUrl : playUrl); }
+
+  // This phone's store first and big; the other one under it. A computer gets both, App Store first.
+  var first = RB.android ? 'android' : 'ios';
+  var liveA = store($('primary'), first, true);
+  var liveB = store($('secondary'), first === 'ios' ? 'android' : 'ios', !RB.ios && !RB.android);
+  $('soon-note').hidden = liveA || liveB;
+
+  RB.drawScene($('hero-scene'), 'stop_the_needle');
+
+  // The 20 games, each with its own small looping scene and hook, linking to its page.
+  var grid = $('grid');
+  RB.challengeGameIds.forEach(function (id, i) {
+    var g = RB.games[i];
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '/c/' + RB.slugOf(id) + '/';
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 200 120');
+    svg.setAttribute('class', 'scene');
+    svg.setAttribute('aria-hidden', 'true');
+    RB.drawScene(svg, id);
+    var b = document.createElement('b');
+    b.textContent = g[0];
+    var s = document.createElement('small');
+    s.textContent = g[2];
+    a.appendChild(svg);
+    a.appendChild(b);
+    a.appendChild(s);
+    li.appendChild(a);
+    grid.appendChild(li);
+  });
+})();
+</script>
 </body>
 </html>
