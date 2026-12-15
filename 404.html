@@ -23,7 +23,8 @@
   var p = location.pathname;
   var at = p.lastIndexOf('/c/');
   if (at >= 0 && p.length > at + 3) {
-    var code = p.slice(at + 3).replace(/\/+$/, '');
+    // /c/<CODE> or /c/<game-slug>/<CODE>: the code is the last segment.
+    var code = p.slice(at + 3).replace(/\/+$/, '').split('/').pop();
     var c = code;
     try { c = decodeURIComponent(code); } catch (e) {}
     location.replace(p.slice(0, at) + '/c/?c=' + encodeURIComponent(c) + location.hash);

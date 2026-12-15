@@ -8,13 +8,14 @@
 <meta name="referrer" content="no-referrer">
 <title>A friend challenged you - Rage Baiter</title>
 <meta name="description" content="A friend challenged you in Rage Baiter. Same run, their score to beat. Bet you can't.">
-<!-- Link previews (WhatsApp, iMessage, X, Telegram, Slack...). Crawlers do not run JS, so this is one static card
-     for every challenge: per-score previews would need a server. og.png is made by docs/site/_build_og.py. -->
+<!-- Link previews (WhatsApp, iMessage, X, Telegram, Slack...). Crawlers do not run JS, so the tags are static.
+     This page is the TEMPLATE: docs/site/_build_challenge_pages.py copies it to c/<slug>/index.html for each game
+     with that game's title and picture (og/<slug>.png), which is the page the app links to. Edit this file, then
+     rerun the script. No og:url on purpose: it would declare the code-less address as the real one. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rage Baiter">
 <meta property="og:title" content="You've been challenged. Bet you can't beat it.">
 <meta property="og:description" content="Same run your friend played, their score to beat. 20 tiny games that fight dirty.">
-<meta property="og:url" content="https://vinodhkarun1990.github.io/c/">
 <meta property="og:image" content="https://vinodhkarun1990.github.io/og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -137,6 +138,8 @@ a { color:var(--accent); }
   <!-- Filled in by the script: this phone's store first and big, then Open in Rage Baiter, then the other store. -->
   <div id="actions">
     <a class="btn store" id="primary" href="#"></a>
+    <p class="note" id="soon-note" hidden>Rage Baiter is not in the stores yet. Copy the link and take the
+      challenge the day it is out.</p>
     <p class="note" id="copy-note" hidden>Tapping this also copies your friend's challenge link, so Rage Baiter can pick it
       up when you first open it. Nothing else is copied or sent.</p>
     <a class="btn open" id="open" href="#" hidden>Already have it? Open in Rage Baiter</a>
@@ -155,7 +158,7 @@ a { color:var(--accent); }
 <footer>
   <p>Code: <span class="code" id="code-text">-</span></p>
   <p>This page sets no cookies and sends nothing about you anywhere.</p>
-  <p><a href="../index.html">About Rage Baiter</a></p>
+  <p><a href="/">About Rage Baiter</a></p>
 </footer>
 
 <script>
@@ -165,6 +168,9 @@ a { color:var(--accent); }
   var APP_STORE_ID = 'APP_STORE_ID_PLACEHOLDER';
   // OWNER: true once the Google Play listing is public. Until then the button says "Coming soon".
   var PLAY_LIVE = false;
+  // OWNER (optional): the App Store Connect provider id (App Analytics > Campaigns), so installs from challenge
+  // links show up as a campaign per game. Digits only; until then the App Store link carries no campaign.
+  var APP_STORE_PROVIDER_ID = 'PROVIDER_ID_PLACEHOLDER';
   var PACKAGE = 'com.vinod.ragebaiter';
 
   // Append-only, in code order (app/lib/engine/challenge_code.dart challengeGameIds; a test checks it).
@@ -325,7 +331,11 @@ a { color:var(--accent); }
     var at = p.lastIndexOf('/c/');
     var tail = '';
     try { tail = at >= 0 ? decodeURIComponent(p.slice(at + 3)).replace(/\/+$/, '') : ''; } catch (e) { tail = ''; }
-    if (tail && tail !== 'index.html') return tail;
+    // A game's own page (/c/stop-the-needle/) with no code is not a broken code.
+    var parts = tail.split('/');
+    if (challengeGameIds.indexOf(parts[0].replace(/-/g, '_')) >= 0) tail = parts.slice(1).join('/');
+    tail = tail.replace(/\/?index\.html$/, '');
+    if (tail) return tail;
     try { return decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) { return ''; }
   }
 
@@ -344,10 +354,14 @@ a { color:var(--accent); }
   // The link the app understands, the same one the friend shared (canonical form, on this host).
   var shareLink = location.origin + '/c/?c=' + grouped;
   var appStoreLive = /^\d+$/.test(APP_STORE_ID);
-  var appStoreUrl = 'https://apps.apple.com/app/id' + APP_STORE_ID;
-  // Play passes &referrer= to the app once, after the install (Play Install Referrer API).
-  var playUrl = 'https://play.google.com/store/apps/details?id=' + PACKAGE +
-    (ok ? '&referrer=' + encodeURIComponent('challenge=' + compact) : '');
+  // Free install counts, nothing leaves the phone: App Store Connect shows campaign "challenge_<game>" (needs the
+  // provider id) and Play Console's acquisition report shows utm_source=challenge by utm_campaign=<game>.
+  var campaign = ok ? r.game : 'site';
+  var appStoreUrl = 'https://apps.apple.com/app/id' + APP_STORE_ID +
+    (/^\d+$/.test(APP_STORE_PROVIDER_ID) ? '?pt=' + APP_STORE_PROVIDER_ID + '&ct=challenge_' + campaign + '&mt=8' : '');
+  // Play passes &referrer= to the app once, after the install (Play Install Referrer API); the app reads challenge=.
+  var playUrl = 'https://play.google.com/store/apps/details?id=' + PACKAGE + '&referrer=' +
+    encodeURIComponent('utm_source=challenge&utm_medium=link&utm_campaign=' + campaign + (ok ? '&challenge=' + compact : ''));
 
   if (ok) {
     $('challenge').hidden = false;
@@ -371,6 +385,16 @@ a { color:var(--accent); }
     var name = which === 'ios' ? 'App Store' : 'Google Play';
     el.hidden = false;
     if (!live) {
+      if (big && ok) {
+        // Not a grey wall: the tap keeps the challenge for later instead of being wasted.
+        el.className = 'btn store';
+        el.href = '#';
+        el.removeAttribute('data-go');
+        el.innerHTML = (which === 'ios' ? APPLE : PLAY) + '<span>Out soon. Copy this challenge</span>';
+        el.addEventListener('click', copyThenGo);
+        $('soon-note').hidden = false;
+        return;
+      }
       el.className = 'btn ' + (big ? 'soon' : 'other');
       el.removeAttribute('href');
       el.setAttribute('aria-disabled', 'true');
@@ -382,14 +406,17 @@ a { color:var(--accent); }
     el.innerHTML = (which === 'ios' ? APPLE : PLAY) + '<span>' + (big ? 'Get it free on the ' : 'Or get it on ') + name + '</span>';
     if (which === 'ios' && ok) {
       if (big) $('copy-note').hidden = false;
+      el.setAttribute('data-go', appStoreUrl);
       el.addEventListener('click', copyThenGo);
     }
   }
 
-  // iOS only, and only on this tap: copy the challenge link so the app's first launch can offer "Paste it".
+  // Only on these taps: the App Store button (iOS: copy the challenge link so the app's first launch can offer
+  // "Paste it", then go to the store) and "Out soon. Copy this challenge" (copy it, stay here).
   function copyThenGo(e) {
     e.preventDefault();
-    var go = function () { location.href = appStoreUrl; };
+    var dest = this.getAttribute('data-go');
+    var go = dest ? function () { location.href = dest; } : function () { $('soon-note').textContent = 'Copied. Paste it anywhere to keep it.'; };
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareLink).then(go, go);
