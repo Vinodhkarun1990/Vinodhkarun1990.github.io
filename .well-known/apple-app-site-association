@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["XCHDA7YZ9X.com.vinod.ragebaiter"],
+        "components": [
+          { "/": "/c/*", "comment": "One-tap challenge links: https://<host>/c/<CODE>" }
+        ]
+      }
+    ]
+  }
+}
