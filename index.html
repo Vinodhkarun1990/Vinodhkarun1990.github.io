@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#0E0E12">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
@@ -27,8 +29,9 @@
 html { background:var(--bg); -webkit-text-size-adjust:100%; }
 body { margin:0 auto; padding:max(18px, env(safe-area-inset-top)) 18px 48px; max-width:46rem; background:var(--bg);
   color:var(--fg); font:17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.brand { display:flex; align-items:center; justify-content:center; gap:8px; font-weight:800; letter-spacing:.02em;
-  color:var(--dim); font-size:.95rem; margin:0 0 14px; }
+.brand { display:flex; align-items:center; justify-content:center; gap:8px; font-weight:800; letter-spacing:0;
+  font-family:Bitter, Rockwell, "Roboto Slab", Georgia, serif;
+  color:var(--fg); font-size:1.1rem; margin:0 0 14px; }
 .brand svg { width:30px; height:30px; }
 .hero { text-align:center; max-width:28rem; margin:0 auto; }
 h1 { font-size:2.3rem; line-height:1.05; margin:0; font-weight:900; letter-spacing:-.02em; }
@@ -63,11 +66,13 @@ footer { margin-top:2.5rem; border-top:1px solid var(--rule); padding-top:1rem; 
 </head>
 <body>
 <header class="brand">
-  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#FF3B30"/>
-    <path d="M14 22 L28 28 M50 22 L36 28" stroke="#0E0E12" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="23" cy="34" r="4" fill="#0E0E12"/><circle cx="41" cy="34" r="4" fill="#0E0E12"/>
-    <path d="M22 48 L42 48" stroke="#0E0E12" stroke-width="5" stroke-linecap="round"/></svg>
-  RAGE BAITER
+  <!-- The mark is the app icon's dial (app/tool/make_icon.py: zone 30 to 78 degrees, needle at 82), not the old red face. -->
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="14" fill="#0E0E12" stroke="#3A3A4A" stroke-width="2"/>
+    <circle cx="32" cy="32" r="21" fill="none" stroke="#4A4C60" stroke-width="7"/>
+    <path d="M42.50 13.81 A21 21 0 0 1 52.54 27.63" fill="none" stroke="#37D67A" stroke-width="7"/>
+    <path d="M27.05 32.70 L54.78 28.80" stroke="#F2F2F7" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="32" cy="32" r="4" fill="#FF3B30"/></svg>
+  Rage Baiter
 </header>
 
 <main>
